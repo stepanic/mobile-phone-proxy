@@ -61,6 +61,7 @@ interface even when WiFi is the system default route:
 | --- | --- | --- |
 | Android | **Working end-to-end**, hardened over several iterations | Xiaomi 17 Ultra on AS205714 Telemach mobile |
 | iOS     | **Working end-to-end** on a physical device | iPhone 15 Pro (iOS 26.4.2) on Telemach mobile, remote over Tailscale |
+| macOS   | **Working** — LaunchAgent node, HTTPS/HTTP/restart checked on one Mac | Mac Studio (macOS 27.2), over its own Tailscale IP |
 | Windows | **Working** — protocol smoke-tested, cross-compiles to a static `.exe` | macOS-built `proxy.exe` (PE32+), relay verified on the build host |
 
 The Android side has been iterated on against an actual device and real
@@ -98,7 +99,8 @@ windows/    Go source for the desktop build (no cgo, single static .exe)
             – build.sh                   Cross-compile from macOS/Linux
             – README.md                  Build + run instructions
 
-macos/      test_proxy.sh — quick smoke test from your laptop
+macos/      proxy-node.sh — run a Mac as a proxy node (LaunchAgent, Go binary)
+            test_proxy.sh — quick smoke test from your laptop
             rotate-ip.sh  — rotate the iPhone's carrier IP (airplane-mode cycle)
 
 relay/      Cloudflare Worker + Durable Object that forwards signed rotate
@@ -170,6 +172,25 @@ Copy `proxy.exe` to the Windows box and double-click it (or `.\proxy.exe -port
 egress follows the system default route — ideal as a Tailscale-reachable
 "parked node". See [`windows/README.md`](windows/README.md) for flags and the
 optional `-bind <source-ip>` for multi-interface machines.
+
+### macOS
+
+Runs the same Go proxy on a Mac, kept alive by a LaunchAgent. Traffic exits
+through that Mac's internet connection. From a Mac with Go installed:
+
+```bash
+cd macos
+./proxy-node.sh install              # run the node on this Mac
+./proxy-node.sh deploy user@other-mac   # or build here, install there over SSH
+./proxy-node.sh status               # also: uninstall
+```
+
+It listens on the Mac's **Tailscale IP only** by default. The proxy has no
+password, so pass `--host 0.0.0.0` only on a LAN you trust. Other options:
+`--port N` and `--bind <source-ip>` (pick the egress interface). The target
+Mac needs Remote Login enabled for `deploy`, no Go, and the user logged in on
+its desktop. Idle sleep is blocked while the proxy runs, but closing a
+laptop's lid can still put it to sleep.
 
 ## Use
 
