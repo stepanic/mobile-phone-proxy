@@ -191,6 +191,7 @@ password, so pass `--host 0.0.0.0` only on a LAN you trust. Other options:
 Mac needs Remote Login enabled for `deploy`, no Go, and the user logged in on
 its desktop. Idle sleep is blocked while the proxy runs, but closing a
 laptop's lid can still put it to sleep.
+Design notes and open items: [docs/2026-12-28-macos-proxy-node.md](docs/2026-12-28-macos-proxy-node.md).
 
 ## Use
 
